@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LIC Policy Manager Pro</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --royal:#1A56DB;--royal-dark:#1044B8;--royal-light:#EEF3FF;
+  --sky:#60A5FA;--white:#FFFFFF;--surface:#F8FAFF;--border:#E8EEFF;
+  --text:#0F172A;--muted:#64748B;--success:#10B981;--warning:#F59E0B;
+  --danger:#EF4444;--purple:#7C3AED;
+  --card-shadow:0 2px 16px rgba(26,86,219,0.08);
+  --card-hover:0 8px 32px rgba(26,86,219,0.14);
+  --radius:16px;--radius-sm:10px;
+}
+body{font-family:'Inter',sans-serif;background:#E8EEFF;display:flex;justify-content:center;align-items:center;min-height:100vh;padding:20px}
+.phone{width:390px;height:844px;background:var(--surface);border-radius:44px;
+  box-shadow:0 30px 80px rgba(0,0,50,0.22),0 0 0 10px #1a1a2e,0 0 0 12px #2a2a4e;
+  overflow:hidden;position:relative;display:flex;flex-direction:column}
+.status-bar{background:var(--royal);padding:12px 24px 8px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.status-bar .time{color:white;font-weight:600;font-size:13px}
+.status-icons{display:flex;gap:6px;align-items:center;color:white;font-size:12px}
+.screen{flex:1;overflow:hidden;position:relative;display:none;flex-direction:column}
+.screen.active{display:flex}
+.scroll-content{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll-content::-webkit-scrollbar{display:none}
+
+/* HEADER STYLES */
+.dash-header{background:linear-gradient(145deg,var(--royal-dark) 0%,var(--royal) 60%,#3B82F6 100%);padding:20px 20px 32px;position:relative;overflow:hidden}
+.dash-header::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.header-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.advisor-greeting{color:rgba(255,255,255,0.75);font-size:12px;font-weight:500;margin-bottom:2px}
+.advisor-name{color:white;font-size:18px;font-weight:700;font-family:'Plus Jakarta Sans'}
+.header-avatar{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,0.18);border:2px solid rgba(255,255,255,0.3);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-pill{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:10px;text-align:center;backdrop-filter:blur(8px)}
+.stat-pill .val{color:white;font-size:20px;font-weight:800;line-height:1}
+.stat-pill .lbl{color:rgba(255,255,255,0.65);font-size:9px;font-weight:500;margin-top:3px;text-transform:uppercase;letter-spacing:0.5px}
+
+/* SEARCH BAR */
+.search-bar{background:white;margin:-16px 16px 0;border-radius:14px;box-shadow:var(--card-shadow);display:flex;align-items:center;padding:12px 14px;gap:10px;position:relative;z-index:10;transition:box-shadow 0.2s}
+.search-bar:focus-within{box-shadow:var(--card-hover)}
+.search-bar input{border:none;outline:none;font-size:13px;color:var(--text);flex:1;font-family:'Inter';background:transparent}
+.search-bar input::placeholder{color:var(--muted)}
+.search-results{position:absolute;top:100%;left:0;right:0;background:white;border-radius:0 0 14px 14px;box-shadow:var(--card-hover);z-index:200;max-height:200px;overflow-y:auto;display:none}
+.search-result-item{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s}
+.search-result-item:hover{background:var(--surface)}
+.sri-name{font-size:13px;font-weight:600;color:var(--text)}
+.sri-sub{font-size:11px;color:var(--muted)}
+
+/* SECTION */
+.section-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;padding:20px 20px 10px}
+
+/* DUE STRIP */
+.due-strip{background:linear-gradient(135deg,#FFF7ED,#FFFBEB);border:1px solid #FED7AA;border-radius:var(--radius);padding:14px 16px;margin:0 16px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.due-count{background:var(--warning);color:white;font-size:22px;font-weight:800;width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.due-info h4{font-size:13px;font-weight:700;color:#92400E}
+.due-info p{font-size:11px;color:#B45309;margin-top:2px}
+.due-arrow{margin-left:auto;color:var(--warning);font-size:18px}
+
+/* DASH GRID */
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.dash-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--card-shadow);cursor:pointer;transition:all 0.2s;border:1px solid var(--border)}
+.dash-card:hover{transform:translateY(-2px);box-shadow:var(--card-hover)}
+.dash-card.wide{grid-column:1/-1}
+.card-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:10px}
+.icon-blue{background:var(--royal-light)}.icon-green{background:#ECFDF5}.icon-amber{background:#FFFBEB}
+.icon-red{background:#FEF2F2}.icon-purple{background:#F5F3FF}.icon-teal{background:#F0FDFA}.icon-pink{background:#FFF1F2}
+.card-label{font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;font-family:'Plus Jakarta Sans'}
+.card-sub{font-size:10px;color:var(--muted)}
+
+/* POLICY CARDS */
+.policy-header{background:linear-gradient(145deg,var(--royal-dark),var(--royal));padding:20px}
+.policy-header h2{color:white;font-size:20px;font-weight:700;font-family:'Plus Jakarta Sans';margin-bottom:4px}
+.policy-header p{color:rgba(255,255,255,0.7);font-size:12px}
+.filter-chips{display:flex;gap:8px;padding:14px 16px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.filter-chips::-webkit-scrollbar{display:none}
+.chip{background:white;border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;transition:all 0.15s}
+.chip.active{background:var(--royal);border-color:var(--royal);color:white}
+.policy-list{padding:0 16px 16px}
+.policy-card{background:white;border-radius:var(--radius);padding:14px;margin-bottom:10px;box-shadow:var(--card-shadow);border:1px solid var(--border);cursor:pointer;transition:all 0.2s}
+.policy-card:hover{transform:translateY(-1px);box-shadow:var(--card-hover)}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.pc-name{font-size:14px;font-weight:700;color:var(--text);font-family:'Plus Jakarta Sans'}
+.pc-num{font-size:11px;color:var(--muted);margin-top:1px}
+.pc-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.badge-active{background:#ECFDF5;color:#059669}
+.badge-lapsed{background:#FEF2F2;color:#DC2626}
+.badge-matured{background:#EEF2FF;color:#4338CA}
+.badge-paidup{background:#FFFBEB;color:#92400E}
+.badge-closed{background:#F1F5F9;color:#475569}
+.pc-row{display:flex;gap:8px;flex-wrap:wrap}
+.pc-info{background:var(--surface);border-radius:8px;padding:6px 10px;font-size:10px}
+.pc-info .pi-lbl{color:var(--muted);margin-bottom:1px}.pc-info .pi-val{color:var(--text);font-weight:600}
+.pc-actions{display:flex;gap:8px;margin-top:10px}
+.pc-btn{flex:1;border:none;border-radius:8px;padding:7px 0;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter';transition:all 0.15s}
+.btn-call{background:#ECFDF5;color:#059669}.btn-wa{background:#F0FDF4;color:#16A34A}.btn-edit{background:var(--royal-light);color:var(--royal)}.btn-del{background:#FEF2F2;color:#DC2626}
+
+/* PREMIUM DUE */
+.due-header{background:linear-gradient(145deg,#92400E,var(--warning));padding:20px}
+.due-header h2{color:white;font-size:20px;font-weight:700;font-family:'Plus Jakarta Sans'}
+.due-header p{color:rgba(255,255,255,0.8);font-size:12px;margin-top:2px}
+.due-tabs{display:flex;gap:8px;padding:14px 16px;overflow-x:auto;scrollbar-width:none;flex-shrink:0}
+.due-tabs::-webkit-scrollbar{display:none}
+.due-tab{background:white;border:1.5px solid var(--border);border-radius:20px;padding:6px 12px;font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer;transition:all 0.15s}
+.due-tab.active{background:var(--warning);border-color:var(--warning);color:white}
+.due-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 14px;flex-shrink:0}
+.sum-card{background:white;border-radius:var(--radius-sm);padding:12px;box-shadow:var(--card-shadow);border:1px solid var(--border);text-align:center}
+.sum-card .sv{font-size:20px;font-weight:800;color:var(--text)}.sum-card .sl{font-size:10px;color:var(--muted);margin-top:2px;font-weight:500}
+.due-item{background:white;border-radius:var(--radius);padding:14px;margin:0 16px 10px;box-shadow:var(--card-shadow);border:1px solid var(--border);cursor:pointer}
+.di-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.di-name{font-size:13px;font-weight:700;color:var(--text);font-family:'Plus Jakarta Sans'}
+.di-days{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px}
+.di-days.overdue{background:#FEF2F2;color:var(--danger)}
+.di-days.grace{background:#FFF7ED;color:#92400E}
+.di-days.soon{background:#FFFBEB;color:var(--warning)}
+.di-days.ok{background:#ECFDF5;color:#059669}
+.di-row{display:flex;justify-content:space-between;align-items:center}
+.di-policy{font-size:11px;color:var(--muted)}
+.di-amount{font-size:16px;font-weight:800;color:var(--royal)}
+.di-actions{display:flex;gap:8px;margin-top:10px}
+.di-btn{flex:1;border:none;border-radius:8px;padding:7px 0;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter'}
+
+/* DATE RANGE PICKER */
+.date-range-row{display:flex;gap:10px;padding:0 16px 14px;flex-shrink:0}
+.date-range-row input{flex:1;border:1.5px solid var(--border);border-radius:10px;padding:8px 12px;font-size:12px;color:var(--text);font-family:'Inter';background:white;outline:none}
+.date-range-row input:focus{border-color:var(--warning)}
+.date-range-row button{background:var(--warning);color:white;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer}
+
+/* REPORTS */
+.report-header{background:linear-gradient(145deg,#1e1b4b,#4338CA);padding:20px}
+.report-header h2{color:white;font-size:20px;font-weight:700;font-family:'Plus Jakarta Sans'}
+.report-header p{color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px}
+.report-cards{padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rep-card{background:white;border-radius:var(--radius);padding:16px;box-shadow:var(--card-shadow);border:1px solid var(--border);cursor:pointer}
+.rep-card.wide{grid-column:1/-1}
+.rep-val{font-size:28px;font-weight:800;color:var(--text);line-height:1;font-family:'Plus Jakarta Sans'}
+.rep-lbl{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+.rep-trend{font-size:10px;font-weight:600;margin-top:6px}
+.trend-up{color:var(--success)}.trend-down{color:var(--danger)}
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:50px;margin-top:12px}
+.bar{flex:1;background:var(--royal-light);border-radius:4px 4px 0 0;transition:all 0.3s;position:relative}
+.bar.hi{background:var(--royal)}.bar:hover{background:var(--royal);cursor:pointer}
+.bar-label{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--muted);white-space:nowrap}
+
+/* PROFILE */
+.profile-header{background:linear-gradient(145deg,#0F172A,#1E293B);padding:30px 20px 24px;text-align:center}
+.profile-avatar-wrapper{width:80px;height:80px;border-radius:24px;background:linear-gradient(135deg,var(--royal),var(--sky));display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;box-shadow:0 8px 24px rgba(26,86,219,0.4);cursor:pointer;overflow:hidden}
+.profile-avatar-wrapper img{width:100%;height:100%;object-fit:cover;border-radius:24px}
+.profile-name-edit{color:white;font-size:18px;font-weight:700;font-family:'Plus Jakarta Sans'}
+.profile-code-edit{color:rgba(255,255,255,0.55);font-size:12px;margin-top:3px}
+.profile-badges{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.p-badge{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:4px 12px;font-size:10px;color:rgba(255,255,255,0.7);font-weight:600}
+.profile-section{padding:20px 16px 0}
+.ps-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.ps-item{background:white;border-radius:var(--radius-sm);padding:14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;border:1px solid var(--border);cursor:pointer;box-shadow:var(--card-shadow);transition:all 0.15s}
+.ps-item:hover{box-shadow:var(--card-hover)}
+.ps-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.ps-label{font-size:13px;font-weight:600;color:var(--text)}.ps-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.ps-arrow{margin-left:auto;color:var(--muted);font-size:14px}
+.toggle{margin-left:auto;width:36px;height:20px;background:var(--royal);border-radius:10px;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;right:3px;width:14px;height:14px;background:white;border-radius:7px;transition:all 0.2s}
+.toggle.off{background:#D1D5DB}.toggle.off::after{right:auto;left:3px}
+
+/* BOTTOM NAV */
+.bottom-nav{background:white;border-top:1px solid var(--border);display:flex;align-items:center;padding:8px 0 12px;box-shadow:0 -4px 20px rgba(0,0,50,0.06);flex-shrink:0}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;transition:all 0.15s}
+.nav-icon{font-size:20px;line-height:1;color:#94A3B8}
+.nav-label{font-size:9px;font-weight:600;color:var(--muted);letter-spacing:0.3px}
+.nav-dot{width:4px;height:4px;border-radius:2px;background:var(--royal);margin-top:2px;opacity:0}
+.nav-item.active .nav-icon{color:var(--royal)}.nav-item.active .nav-label{color:var(--royal)}.nav-item.active .nav-dot{opacity:1}
+
+/* FAB */
+.fab{position:absolute;bottom:70px;right:20px;width:52px;height:52px;background:linear-gradient(135deg,var(--royal),var(--sky));border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(26,86,219,0.35);cursor:pointer;font-size:24px;color:white;transition:all 0.2s;z-index:20}
+.fab:hover{transform:scale(1.05);box-shadow:0 12px 28px rgba(26,86,219,0.45)}
+
+/* MODAL */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,20,0.5);z-index:50;display:none;align-items:flex-end;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-height:90%;overflow-y:auto;scrollbar-width:none;padding:8px 0 24px}
+.modal::-webkit-scrollbar{display:none}
+.modal-handle{width:40px;height:4px;background:#CBD5E1;border-radius:2px;margin:8px auto 16px}
+.modal-title{font-size:16px;font-weight:700;color:var(--text);font-family:'Plus Jakarta Sans';padding:0 20px;margin-bottom:16px}
+.form-group{padding:0 20px;margin-bottom:12px}
+.form-label{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.5px}
+.form-input{width:100%;background:white;border:1.5px solid var(--border);border-radius:10px;padding:11px 14px;font-size:13px;color:var(--text);font-family:'Inter';outline:none;transition:border-color 0.15s}
+.form-input:focus{border-color:var(--royal)}
+.form-input.error{border-color:var(--danger)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 20px;margin-bottom:12px}
+.form-row .form-group{padding:0}
+.section-divider{background:var(--border);height:1px;margin:16px 0;position:relative}
+.section-divider-label{position:absolute;top:-8px;left:20px;background:var(--surface);padding:0 8px;font-size:10px;font-weight:700;color:var(--royal);text-transform:uppercase;letter-spacing:0.5px}
+.save-btn{margin:16px 20px 0;width:calc(100% - 40px);background:linear-gradient(135deg,var(--royal),#3B82F6);color:white;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;font-family:'Plus Jakarta Sans';cursor:pointer;box-shadow:0 4px 16px rgba(26,86,219,0.3);transition:all 0.2s}
+.save-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,86,219,0.4)}
+.save-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.cancel-btn{margin:8px 20px 0;width:calc(100% - 40px);background:white;color:var(--muted);border:1.5px solid var(--border);border-radius:12px;padding:12px;font-size:13px;font-weight:600;font-family:'Plus Jakarta Sans';cursor:pointer}
+
+/* TOAST */
+.toast{position:absolute;top:60px;left:16px;right:16px;background:#0F172A;color:white;border-radius:12px;padding:12px 16px;font-size:12px;font-weight:500;display:flex;align-items:center;gap:10px;z-index:100;transform:translateY(-80px);opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1)}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* CUSTOMER DETAIL MODAL */
+.detail-overlay{position:absolute;inset:0;background:rgba(0,0,20,0.5);z-index:60;display:none;flex-direction:column;backdrop-filter:blur(4px)}
+.detail-overlay.show{display:flex}
+.detail-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;flex:1;margin-top:60px;overflow-y:auto;scrollbar-width:none;display:flex;flex-direction:column}
+.detail-sheet::-webkit-scrollbar{display:none}
+.detail-back{position:absolute;top:70px;left:16px;z-index:70;background:rgba(255,255,255,0.2);border:none;width:36px;height:36px;border-radius:12px;cursor:pointer;font-size:18px;color:white;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(10px)}
+.detail-hero{background:linear-gradient(145deg,var(--royal-dark),var(--royal));padding:24px 20px 20px;text-align:center}
+.detail-avatar{width:72px;height:72px;border-radius:22px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 12px;border:2px solid rgba(255,255,255,0.3);overflow:hidden}
+.detail-avatar img{width:100%;height:100%;object-fit:cover}
+.detail-cname{color:white;font-size:18px;font-weight:700;font-family:'Plus Jakarta Sans'}
+.detail-cnum{color:rgba(255,255,255,0.7);font-size:12px;margin-top:3px}
+.detail-status{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-top:8px}
+.detail-action-row{display:flex;gap:10px;padding:16px;flex-shrink:0}
+.det-btn{flex:1;border:none;border-radius:12px;padding:10px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter';display:flex;align-items:center;justify-content:center;gap:6px}
+.det-call{background:#ECFDF5;color:#059669}.det-wa{background:#F0FDF4;color:#16A34A}.det-edit{background:var(--royal-light);color:var(--royal)}.det-del{background:#FEF2F2;color:#DC2626}
+.detail-section{padding:0 16px 16px}
+.ds-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;padding-top:16px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dg-item{background:white;border-radius:10px;padding:10px 12px;border:1px solid var(--border)}
+.dg-lbl{font-size:10px;color:var(--muted);margin-bottom:2px}.dg-val{font-size:13px;font-weight:600;color:var(--text)}
+.doc-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.doc-item{background:white;border-radius:10px;padding:12px;border:2px dashed var(--border);text-align:center;cursor:pointer;transition:all 0.15s}
+.doc-item:hover{border-color:var(--royal);background:var(--royal-light)}
+.doc-item.uploaded{border-style:solid;border-color:var(--success);background:#ECFDF5}
+.doc-icon{font-size:24px;margin-bottom:6px}
+.doc-name{font-size:10px;font-weight:600;color:var(--text)}
+.doc-sub{font-size:9px;color:var(--muted);margin-top:2px}
+
+/* CONFIRM DIALOG */
+.confirm-overlay{position:absolute;inset:0;background:rgba(0,0,20,0.6);z-index:80;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.confirm-overlay.show{display:flex}
+.confirm-box{background:white;border-radius:20px;padding:24px;margin:20px;width:100%;text-align:center}
+.confirm-icon{font-size:40px;margin-bottom:12px}
+.confirm-title{font-size:16px;font-weight:700;color:var(--text);font-family:'Plus Jakarta Sans';margin-bottom:8px}
+.confirm-msg{font-size:13px;color:var(--muted);line-height:1.5}
+.confirm-actions{display:flex;gap:10px;margin-top:20px}
+.confirm-cancel{flex:1;border:1.5px solid var(--border);background:white;color:var(--muted);border-radius:12px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter'}
+.confirm-ok{flex:1;background:var(--danger);color:white;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'Inter'}
+
+/* REMINDER BANNER */
+.reminder-banner{background:linear-gradient(135deg,#7C3AED,#A855F7);padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.rb-icon{font-size:20px}.rb-text{flex:1}
+.rb-title{color:white;font-size:12px;font-weight:700}
+.rb-sub{color:rgba(255,255,255,0.75);font-size:10px;margin-top:1px}
+
+/* NOTIF BADGE */
+.notif-badge{position:relative;display:inline-block}
+.notif-count{position:absolute;top:-4px;right:-4px;background:var(--danger);color:white;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;border:1.5px solid white}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .es-icon{font-size:48px;margin-bottom:12px}
+.empty-state .es-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px}
+.empty-state .es-sub{font-size:12px;line-height:1.6}
+
+/* EXPORT BTNS */
+.export-row{display:flex;gap:10px;padding:0 16px 16px}
+.exp-btn{flex:1;background:white;border:1.5px solid var(--border);border-radius:10px;padding:10px 0;font-size:12px;font-weight:600;cursor:pointer;box-shadow:var(--card-shadow);transition:all 0.15s}
+.exp-btn:hover{box-shadow:var(--card-hover)}
+
+/* BIRTHDAY CARD */
+.bday-card{background:linear-gradient(135deg,#FFF1F2,#FFF7ED);border:1px solid #FED7AA;border-radius:var(--radius);padding:14px 16px;margin:0 16px 10px;display:flex;align-items:center;gap:12px}
+.bday-icon{font-size:28px;flex-shrink:0}
+.bday-info .bi-name{font-size:13px;font-weight:700;color:var(--text);font-family:'Plus Jakarta Sans'}
+.bday-info .bi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.bday-btn{margin-left:auto;background:var(--royal);color:white;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer}
+
+/* MATURITY CARD */
+.maturity-card{background:linear-gradient(135deg,#EEF2FF,#F5F3FF);border:1px solid #C7D2FE;border-radius:var(--radius);padding:14px 16px;margin:0 16px 10px;display:flex;align-items:center;gap:12px}
+.maturity-info .mi-name{font-size:13px;font-weight:700;color:var(--text);font-family:'Plus Jakarta Sans'}
+.maturity-info .mi-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.maturity-days{background:#7C3AED;color:white;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:700;text-align:center;flex-shrink:0}
+
+/* PRINT / HIDDEN */
+@media print{
+  body{background:white;padding:0}
+  .phone{width:100%;height:auto;border-radius:0;box-shadow:none}
+  .bottom-nav,.fab,.status-bar{display:none}
+  .screen.active{display:block}
+  .print-table{width:100%;border-collapse:collapse;font-size:12px}
+  .print-table th,.print-table td{border:1px solid #ddd;padding:8px;text-align:left}
+  .print-table th{background:#1A56DB;color:white}
+}
+</style>
+</head>
+<body>
+<div class="phone">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="time" id="statusTime">9:41</span>
+    <div class="status-icons">
+      <span>●●●</span><span>WiFi</span><span>🔋</span>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"><span id="toast-msg"></span></div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div class="screen active" id="screen-dashboard">
+    <div class="scroll-content">
+      <div class="dash-header">
+        <div class="header-top">
+          <div>
+            <div class="advisor-greeting" id="greetingText">Good morning 👋</div>
+            <div class="advisor-name" id="advisorDisplayName">Rajesh Kumar</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="notif-badge" onclick="switchTab('reminders')" style="cursor:pointer">
+              <div style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:18px;border:1.5px solid rgba(255,255,255,0.25);">🔔</div>
+              <div class="notif-count" id="notifCount">0</div>
+            </div>
+            <div class="header-avatar" onclick="switchTab('profile')">👤</div>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-pill"><div class="val" id="dash-total">0</div><div class="lbl">Total</div></div>
+          <div class="stat-pill"><div class="val" id="dash-active">0</div><div class="lbl">Active</div></div>
+          <div class="stat-pill"><div class="val" id="dash-lapsed">0</div><div class="lbl">Lapsed</div></div>
+        </div>
+      </div>
+
+      <!-- Search -->
+      <div class="search-bar" style="position:relative">
+        <span style="font-size:16px;color:var(--muted)">🔍</span>
+        <input type="text" id="dashSearch" placeholder="Search policy, customer, mobile…" oninput="handleGlobalSearch(this.value)">
+        <div class="search-results" id="dashSearchResults"></div>
+      </div>
+
+      <!-- Due Alert -->
+      <div class="section-label">⚠️ Attention Needed</div>
+      <div class="due-strip" onclick="switchTab('due')">
+        <div class="due-count" id="dash-due-count">0</div>
+        <div class="due-info">
+          <h4>Premiums Due This Month</h4>
+          <p id="dash-due-info">₹0 total due · 0 in grace period</p>
+        </div>
+        <div class="due-arrow">›</div>
+      </div>
+
+      <!-- Reminders Banner -->
+      <div class="reminder-banner" id="reminderBanner" onclick="switchTab('reminders')" style="margin-top:12px;border-radius:var(--radius);margin:12px 16px 0">
+        <div class="rb-icon">🎂</div>
+        <div class="rb-text">
+          <div class="rb-title" id="reminderBannerTitle">Checking reminders…</div>
+          <div class="rb-sub" id="reminderBannerSub">Tap to view all alerts</div>
+        </div>
+        <span style="color:rgba(255,255,255,0.7);font-size:18px">›</span>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="section-label">Quick Actions</div>
+      <div class="dash-grid">
+        <div class="dash-card" onclick="showAddPolicy()">
+          <div class="card-icon icon-blue">📋</div>
+          <div class="card-label">Add Policy</div>
+          <div class="card-sub">Register new policy</div>
+        </div>
+        <div class="dash-card" onclick="switchTab('policies')">
+          <div class="card-icon icon-green">🔍</div>
+          <div class="card-label">All Policies</div>
+          <div class="card-sub">Browse & search</div>
+        </div>
+        <div class="dash-card" onclick="switchTab('due')">
+          <div class="card-icon icon-amber">📅</div>
+          <div class="card-label">Premium Due</div>
+          <div class="card-sub">Track payments</div>
+        </div>
+        <div class="dash-card" onclick="switchTab('reports')">
+          <div class="card-icon icon-purple">📊</div>
+          <div class="card-label">Reports</div>
+          <div class="card-sub">Analytics & export</div>
+        </div>
+        <div class="dash-card" onclick="switchTab('reminders')">
+          <div class="card-icon icon-red">🔔</div>
+          <div class="card-label">Reminders</div>
+          <div class="card-sub">Birthdays & maturity</div>
+        </div>
+        <div class="dash-card" onclick="switchTab('profile')">
+          <div class="card-icon icon-teal">⚙️</div>
+          <div class="card-label">Settings</div>
+          <div class="card-sub">Backup & profile</div>
+        </div>
+      </div>
+
+      <!-- Stats Cards -->
+      <div class="section-label">Portfolio Overview</div>
+      <div class="report-cards" style="padding:0 16px 100px">
+        <div class="rep-card">
+          <div class="rep-val" id="ov-matured">0</div>
+          <div class="rep-lbl">Matured</div>
+        </div>
+        <div class="rep-card">
+          <div class="rep-val" id="ov-paidup">0</div>
+          <div class="rep-lbl">Paid Up</div>
+        </div>
+        <div class="rep-card wide">
+          <div class="rep-val" id="ov-premium" style="color:var(--royal)">₹0</div>
+          <div class="rep-lbl">Total Annual Premium</div>
+          <div class="rep-trend trend-up" id="ov-premium-trend"></div>
+        </div>
+        <div class="rep-card wide">
+          <div class="rep-val" id="ov-sa" style="color:var(--success)">₹0</div>
+          <div class="rep-lbl">Total Sum Assured</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POLICIES ===== -->
+  <div class="screen" id="screen-policies">
+    <div class="policy-header">
+      <h2>All Policies</h2>
+      <p id="policies-subtitle">0 policies</p>
+    </div>
+    <div class="filter-chips">
+      <div class="chip active" onclick="filterPolicies('all',this)">All</div>
+      <div class="chip" onclick="filterPolicies('Inforce',this)">Active</div>
+      <div class="chip" onclick="filterPolicies('Lapsed',this)">Lapsed</div>
+      <div class="chip" onclick="filterPolicies('Matured',this)">Matured</div>
+      <div class="chip" onclick="filterPolicies('Paid Up',this)">Paid Up</div>
+      <div class="chip" onclick="filterPolicies('Closed',this)">Closed</div>
+    </div>
+    <div style="position:relative;margin:0 16px 10px">
+      <div class="search-bar" style="margin:0;box-shadow:var(--card-shadow)">
+        <span style="font-size:16px;color:var(--muted)">🔍</span>
+        <input type="text" id="policySearch" placeholder="Search name, policy number, mobile…" oninput="renderPolicies()">
+      </div>
+    </div>
+    <div class="scroll-content policy-list" id="policyList">
+      <div class="empty-state">
+        <div class="es-icon">📋</div>
+        <div class="es-title">No policies yet</div>
+        <div class="es-sub">Tap the + button to add your first policy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PREMIUM DUE ===== -->
+  <div class="screen" id="screen-due">
+    <div class="due-header">
+      <h2>Premium Due</h2>
+      <p id="due-subtitle">Calculating…</p>
+    </div>
+    <div class="due-tabs">
+      <div class="due-tab active" onclick="setDueTab('thisMonth',this)">This Month</div>
+      <div class="due-tab" onclick="setDueTab('lastMonth',this)">Last Month</div>
+      <div class="due-tab" onclick="setDueTab('nextMonth',this)">Next Month</div>
+      <div class="due-tab" onclick="setDueTab('grace',this)">Grace Period</div>
+      <div class="due-tab" onclick="setDueTab('7days',this)">7 Days</div>
+      <div class="due-tab" onclick="setDueTab('15days',this)">15 Days</div>
+      <div class="due-tab" onclick="setDueTab('20days',this)">20 Days</div>
+      <div class="due-tab" onclick="setDueTab('daterange',this)">Date Range</div>
+    </div>
+    <div class="date-range-row" id="dateRangeRow" style="display:none">
+      <input type="date" id="drStart" onchange="renderDue()">
+      <input type="date" id="drEnd" onchange="renderDue()">
+      <button onclick="renderDue()">Go</button>
+    </div>
+    <div class="due-summary">
+      <div class="sum-card"><div class="sv" id="due-count-card">0</div><div class="sl">Policies Due</div></div>
+      <div class="sum-card"><div class="sv" id="due-amount-card" style="color:var(--warning)">₹0</div><div class="sl">Total Amount</div></div>
+      <div class="sum-card"><div class="sv" id="due-grace-card" style="color:var(--danger)">0</div><div class="sl">In Grace</div></div>
+      <div class="sum-card"><div class="sv" id="due-overdue-card" style="color:var(--warning)">0</div><div class="sl">Overdue</div></div>
+    </div>
+    <div class="scroll-content" id="dueList" style="padding-bottom:80px">
+      <div class="empty-state"><div class="es-icon">✅</div><div class="es-title">No premiums due</div><div class="es-sub">All caught up!</div></div>
+    </div>
+  </div>
+
+  <!-- ===== REPORTS ===== -->
+  <div class="screen" id="screen-reports">
+    <div class="report-header">
+      <h2>Reports & Analytics</h2>
+      <p id="report-subtitle">Live data</p>
+    </div>
+    <div class="scroll-content">
+      <div class="report-cards">
+        <div class="rep-card"><div class="rep-val" id="rep-total">0</div><div class="rep-lbl">Total Policies</div></div>
+        <div class="rep-card"><div class="rep-val" id="rep-active" style="color:var(--success)">0</div><div class="rep-lbl">Active Policies</div></div>
+        <div class="rep-card"><div class="rep-val" id="rep-lapsed" style="color:var(--danger)">0</div><div class="rep-lbl">Lapsed</div></div>
+        <div class="rep-card"><div class="rep-val" id="rep-annual" style="color:var(--royal)">₹0</div><div class="rep-lbl">Annual Premium</div></div>
+        <div class="rep-card wide">
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px">Premium by Mode</div>
+          <div id="mode-chart-bars" class="mini-chart"></div>
+          <div id="mode-chart-labels" style="display:flex;justify-content:space-around;margin-top:20px"></div>
+        </div>
+        <div class="rep-card"><div class="rep-val" id="rep-due-month" style="color:var(--warning)">0</div><div class="rep-lbl">Due This Month</div></div>
+        <div class="rep-card"><div class="rep-val" id="rep-maturing" style="color:var(--purple)">0</div><div class="rep-lbl">Maturing (90d)</div></div>
+        <div class="rep-card wide">
+          <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:8px">Total Sum Assured</div>
+          <div class="rep-val" id="rep-sa" style="color:var(--success)">₹0</div>
+        </div>
+      </div>
+
+      <!-- Report Types -->
+      <div style="padding:0 16px">
+        <div class="ps-title">Generate Reports</div>
+        <div class="ps-item" onclick="showReportDetail('active')">
+          <div class="ps-icon icon-green">📗</div>
+          <div><div class="ps-label">Active Policy Report</div><div class="ps-sub">All Inforce policies</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <div class="ps-item" onclick="showReportDetail('lapsed')">
+          <div class="ps-icon icon-red">📕</div>
+          <div><div class="ps-label">Lapsed Policy Report</div><div class="ps-sub">Revival candidates</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <div class="ps-item" onclick="showReportDetail('due')">
+          <div class="ps-icon icon-amber">📅</div>
+          <div><div class="ps-label">Premium Due Report</div><div class="ps-sub">Current month dues</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <div class="ps-item" onclick="showReportDetail('maturity')">
+          <div class="ps-icon icon-purple">🎯</div>
+          <div><div class="ps-label">Maturity Report</div><div class="ps-sub">Upcoming maturities (90d)</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <div class="ps-item" onclick="showReportDetail('all')">
+          <div class="ps-icon icon-blue">📋</div>
+          <div><div class="ps-label">Complete Policy Report</div><div class="ps-sub">All policies with details</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="section-label">Export Data</div>
+      <div class="export-row">
+        <button class="exp-btn" style="color:var(--danger)" onclick="exportCSV('all')">📄 CSV</button>
+        <button class="exp-btn" style="color:var(--success)" onclick="exportJSON()">💾 JSON</button>
+        <button class="exp-btn" style="color:var(--royal)" onclick="printReport()">🖨️ Print PDF</button>
+      </div>
+      <div style="height:80px"></div>
+    </div>
+  </div>
+
+  <!-- ===== REMINDERS ===== -->
+  <div class="screen" id="screen-reminders">
+    <div style="background:linear-gradient(145deg,#1e1b4b,#7C3AED);padding:20px">
+      <h2 style="color:white;font-size:20px;font-weight:700;font-family:'Plus Jakarta Sans'">Reminders</h2>
+      <p style="color:rgba(255,255,255,0.7);font-size:12px;margin-top:2px">Birthdays, Maturity & Due Alerts</p>
+    </div>
+    <div class="scroll-content" id="reminderList" style="padding-bottom:80px">
+      <div class="empty-state"><div class="es-icon">🔔</div><div class="es-title">No reminders today</div><div class="es-sub">All birthdays, maturity alerts and due reminders appear here</div></div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE ===== -->
+  <div class="screen" id="screen-profile">
+    <div class="scroll-content">
+      <div class="profile-header">
+        <div class="profile-avatar-wrapper" onclick="document.getElementById('avatarInput').click()">
+          <span id="profileAvatarEmoji">👤</span>
+          <img id="profileAvatarImg" style="display:none">
+        </div>
+        <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="handleAvatarUpload(this)">
+        <div class="profile-name-edit" id="profileNameDisplay">Rajesh Kumar</div>
+        <div class="profile-code-edit" id="profileCodeDisplay">Agency Code: — · Branch: —</div>
+        <div class="profile-badges">
+          <div class="p-badge" id="profileBadge">LIC Advisor</div>
+          <div class="p-badge" id="policyCountBadge">0 Policies</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="ps-title">Account</div>
+        <div class="ps-item" onclick="openProfileEdit()">
+          <div class="ps-icon icon-blue">👤</div>
+          <div><div class="ps-label">Edit Profile</div><div class="ps-sub">Name, agency code, branch</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="ps-title">Security</div>
+        <div class="ps-item">
+          <div class="ps-icon icon-blue">🔑</div>
+          <div><div class="ps-label">PIN Lock</div><div class="ps-sub">4-digit app PIN</div></div>
+          <div class="toggle off" id="pinToggle" onclick="toggleSetting('pin',this)"></div>
+        </div>
+        <div class="ps-item">
+          <div class="ps-icon icon-teal">🌚</div>
+          <div><div class="ps-label">Dark Mode</div><div class="ps-sub">Switch app theme</div></div>
+          <div class="toggle off" id="darkToggle" onclick="toggleSetting('dark',this)"></div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="ps-title">Data & Backup</div>
+        <div class="ps-item" onclick="backupData()">
+          <div class="ps-icon icon-green">📤</div>
+          <div><div class="ps-label">Export Backup</div><div class="ps-sub">Download all data as JSON</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <div class="ps-item" onclick="document.getElementById('restoreInput').click()">
+          <div class="ps-icon icon-amber">📥</div>
+          <div><div class="ps-label">Restore Backup</div><div class="ps-sub">Import JSON backup file</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreBackup(this)">
+        <div class="ps-item" onclick="exportCSV('all')">
+          <div class="ps-icon icon-blue">📊</div>
+          <div><div class="ps-label">Export as CSV</div><div class="ps-sub">Open in Excel / Sheets</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+        <div class="ps-item" onclick="clearAllData()">
+          <div class="ps-icon icon-red">🗑️</div>
+          <div><div class="ps-label">Clear All Data</div><div class="ps-sub">Delete all policies</div></div>
+          <div class="ps-arrow" style="color:var(--danger)">›</div>
+        </div>
+      </div>
+
+      <div class="profile-section" style="padding-bottom:100px">
+        <div class="ps-title">App Info</div>
+        <div class="ps-item">
+          <div class="ps-icon icon-teal">ℹ️</div>
+          <div><div class="ps-label">LIC Policy Manager Pro</div><div class="ps-sub">Version 3.0 · Fully Functional</div></div>
+        </div>
+        <div class="ps-item" onclick="loadSampleData()">
+          <div class="ps-icon icon-purple">🎲</div>
+          <div><div class="ps-label">Load Sample Data</div><div class="ps-sub">Add demo policies to test</div></div>
+          <div class="ps-arrow">›</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <div class="fab" id="fab" onclick="showAddPolicy()">＋</div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+      <div class="nav-icon">🏠</div><div class="nav-label">Dashboard</div><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-policies" onclick="switchTab('policies')">
+      <div class="nav-icon">📋</div><div class="nav-label">Policies</div><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-due" onclick="switchTab('due')">
+      <div class="nav-icon">📅</div><div class="nav-label">Due</div><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-reports" onclick="switchTab('reports')">
+      <div class="nav-icon">📊</div><div class="nav-label">Reports</div><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-reminders" onclick="switchTab('reminders')">
+      <div class="nav-icon">🔔</div><div class="nav-label">Alerts</div><div class="nav-dot"></div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <div class="nav-icon">👤</div><div class="nav-label">Profile</div><div class="nav-dot"></div>
+    </div>
+  </div>
+
+  <!-- ADD/EDIT POLICY MODAL -->
+  <div class="modal-overlay" id="addPolicyModal" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="modalTitle">➕ Add New Policy</div>
+      <input type="hidden" id="editPolicyId">
+
+      <div style="position:relative"><div class="section-divider"><span class="section-divider-label">Customer Info</span></div></div>
+      <div class="form-group"><label class="form-label">Policy Holder Name *</label><input class="form-input" id="f-name" type="text" placeholder="Full name as on policy"></div>
+      <div class="form-group"><label class="form-label">Mobile Number *</label><input class="form-input" id="f-mobile" type="tel" placeholder="10-digit mobile number"></div>
+      <div class="form-group"><label class="form-label">Email Address</label><input class="form-input" id="f-email" type="email" placeholder="customer@email.com"></div>
+      <div class="form-group"><label class="form-label">Address</label><input class="form-input" id="f-address" type="text" placeholder="Full address"></div>
+      <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-input" id="f-dob" type="date"></div>
+
+      <div style="position:relative;margin-top:16px"><div class="section-divider"><span class="section-divider-label">Policy Details</span></div></div>
+      <div class="form-group"><label class="form-label">Policy Number *</label><input class="form-input" id="f-policyno" type="text" placeholder="LIC Policy Number"></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Plan Number</label><input class="form-input" id="f-planno" type="text" placeholder="e.g. 915"></div>
+        <div class="form-group"><label class="form-label">Plan Name</label><input class="form-input" id="f-planname" type="text" placeholder="Jeevan Anand"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Sum Assured *</label><input class="form-input" id="f-sa" type="number" placeholder="500000"></div>
+        <div class="form-group"><label class="form-label">Premium Amount *</label><input class="form-input" id="f-premium" type="number" placeholder="8200"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Premium Mode *</label>
+        <select class="form-input" id="f-mode" style="appearance:auto">
+          <option>Yearly</option><option>Half-Yearly</option><option>Quarterly</option><option>Monthly</option><option>Single</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Policy Term (years)</label><input class="form-input" id="f-term" type="number" placeholder="20"></div>
+
+      <div style="position:relative;margin-top:16px"><div class="section-divider"><span class="section-divider-label">Important Dates</span></div></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">DOC (Date of Commencement) *</label><input class="form-input" id="f-doc" type="date"></div>
+        <div class="form-group"><label class="form-label">FUP (First Unpaid Premium) *</label><input class="form-input" id="f-fup" type="date"></div>
+      </div>
+      <div class="form-group"><label class="form-label">Maturity Date</label><input class="form-input" id="f-maturity" type="date" placeholder="Auto-calculated if blank"></div>
+
+      <div style="position:relative;margin-top:16px"><div class="section-divider"><span class="section-divider-label">Policy Status</span></div></div>
+      <div class="form-group">
+        <select class="form-input" id="f-status" style="appearance:auto">
+          <option>Inforce</option><option>Lapsed</option><option>Paid Up</option><option>Matured</option><option>Closed</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label">Nominee Name</label><input class="form-input" id="f-nominee" type="text" placeholder="Nominee name"></div>
+      <div class="form-group"><label class="form-label">Notes</label><input class="form-input" id="f-notes" type="text" placeholder="Any additional notes"></div>
+
+      <button class="save-btn" id="savePolicyBtn" onclick="savePolicy()">💾 Save Policy</button>
+      <button class="cancel-btn" onclick="closeModal('addPolicyModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- CUSTOMER DETAIL OVERLAY -->
+  <div class="detail-overlay" id="detailOverlay">
+    <button class="detail-back" onclick="closeDetail()">‹</button>
+    <div class="detail-sheet" id="detailSheet"></div>
+  </div>
+
+  <!-- PROFILE EDIT MODAL -->
+  <div class="modal-overlay" id="profileEditModal" onclick="handleOverlayClick(event)">
+    <div class="modal">
+      <div class="modal-handle"></div>
+      <div class="modal-title">✏️ Edit Profile</div>
+      <div class="form-group"><label class="form-label">Advisor Name</label><input class="form-input" id="p-name" type="text" placeholder="Your name"></div>
+      <div class="form-group"><label class="form-label">Agency Code</label><input class="form-input" id="p-code" type="text" placeholder="e.g. MH-45-1234"></div>
+      <div class="form-group"><label class="form-label">Branch</label><input class="form-input" id="p-branch" type="text" placeholder="e.g. Mumbai Main"></div>
+      <div class="form-group"><label class="form-label">IRDA Number</label><input class="form-input" id="p-irda" type="text" placeholder="IRDA License No."></div>
+      <button class="save-btn" onclick="saveProfile()">💾 Save Profile</button>
+      <button class="cancel-btn" onclick="closeModal('profileEditModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- REPORT DETAIL MODAL -->
+  <div class="modal-overlay" id="reportDetailModal" onclick="handleOverlayClick(event)">
+    <div class="modal" style="max-height:95%">
+      <div class="modal-handle"></div>
+      <div class="modal-title" id="reportDetailTitle">Report</div>
+      <div id="reportDetailContent" style="padding:0 16px 16px;overflow-x:auto"></div>
+      <div style="display:flex;gap:10px;padding:0 20px 16px">
+        <button class="save-btn" style="margin:0;width:auto;flex:1" onclick="exportCurrentReport('csv')">📄 Export CSV</button>
+        <button class="save-btn" style="margin:0;width:auto;flex:1;background:linear-gradient(135deg,#7C3AED,#A855F7)" onclick="exportCurrentReport('print')">🖨️ Print</button>
+      </div>
+      <button class="cancel-btn" onclick="closeModal('reportDetailModal')">Close</button>
+    </div>
+  </div>
+
+  <!-- CONFIRM DIALOG -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+      <div class="confirm-icon" id="confirmIcon">🗑️</div>
+      <div class="confirm-title" id="confirmTitle">Delete Policy?</div>
+      <div class="confirm-msg" id="confirmMsg">This action cannot be undone.</div>
+      <div class="confirm-actions">
+        <button class="confirm-cancel" onclick="closeConfirm()">Cancel</button>
+        <button class="confirm-ok" id="confirmOkBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATABASE (IndexedDB)
+// ============================================================
+const DB_NAME = 'LICPolicyManager';
+const DB_VERSION = 1;
+let db;
+let allPolicies = [];
+let currentFilter = 'all';
+let currentDueTab = 'thisMonth';
+let currentReportType = 'all';
+let settings = {};
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('policies')) {
+        const store = d.createObjectStore('policies', { keyPath: 'id', autoIncrement: true });
+        store.createIndex('policyno', 'policyno', { unique: true });
+        store.createIndex('mobile', 'mobile', { unique: false });
+        store.createIndex('name', 'name', { unique: false });
+      }
+      if (!d.objectStoreNames.contains('settings')) {
+        d.createObjectStore('settings', { keyPath: 'key' });
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; resolve(db); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetAll() {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('policies', 'readonly');
+    const req = tx.objectStore('policies').getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbAdd(policy) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('policies', 'readwrite');
+    const req = tx.objectStore('policies').add(policy);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbPut(policy) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('policies', 'readwrite');
+    const req = tx.objectStore('policies').put(policy);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbDelete(id) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('policies', 'readwrite');
+    const req = tx.objectStore('policies').delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbSetting(key, val) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction('settings', 'readwrite');
+    const req = tx.objectStore('settings').put({ key, val });
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbGetSetting(key) {
+  return new Promise((resolve) => {
+    const tx = db.transaction('settings', 'readonly');
+    const req = tx.objectStore('settings').get(key);
+    req.onsuccess = () => resolve(req.result ? req.result.val : null);
+    req.onerror = () => resolve(null);
+  });
+}
+
+async function loadAllPolicies() {
+  allPolicies = await dbGetAll();
+  allPolicies.sort((a,b) => (b.id||0)-(a.id||0));
+}
+
+// ============================================================
+// DATE UTILITIES
+// ============================================================
+function today() { return new Date(); }
+function parseDate(s) { if (!s) return null; const d = new Date(s); return isNaN(d) ? null : d; }
+function fmtDate(d) { if (!d) return '—'; const dt = typeof d === 'string' ? parseDate(d) : d; if (!dt) return '—'; return dt.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }); }
+function fmtINR(n) { if (!n) return '₹0'; return '₹' + Number(n).toLocaleString('en-IN'); }
+function daysDiff(d1, d2) { return Math.round((d2-d1)/(1000*60*60*24)); }
+
+function getNextDueDate(fup, mode) {
+  if (!fup) return null;
+  const d = parseDate(fup);
+  if (!d) return null;
+  const now = today();
+  let interval;
+  switch(mode) {
+    case 'Monthly': interval = 1; break;
+    case 'Quarterly': interval = 3; break;
+    case 'Half-Yearly': interval = 6; break;
+    case 'Yearly': interval = 12; break;
+    default: return d;
+  }
+  // advance FUP forward until >= today
+  let cur = new Date(d);
+  while (cur < now) {
+    cur.setMonth(cur.getMonth() + interval);
+  }
+  return cur;
+}
+
+function graceMonths(mode) {
+  // LIC grace periods
+  switch(mode) {
+    case 'Monthly': return 1; // 30 days
+    case 'Quarterly': return 1;
+    case 'Half-Yearly': return 1;
+    case 'Yearly': return 1;
+    default: return 0;
+  }
+}
+
+function getPolicyDueStatus(p) {
+  if (p.status !== 'Inforce' && p.status !== 'Lapsed') return null;
+  const fup = parseDate(p.fup);
+  if (!fup) return null;
+  const now = today();
+  const diff = daysDiff(now, fup);
+  // Grace = 30 days for monthly, 30 days for others (simplified LIC standard)
+  const graceDays = 30;
+  if (diff < -graceDays) return { type: 'lapsed', diff };
+  if (diff < 0) return { type: 'grace', diff, daysLeft: graceDays + diff };
+  if (diff === 0) return { type: 'today', diff: 0 };
+  return { type: 'upcoming', diff };
+}
+
+function getPoliciesDueIn(days) {
+  const now = today();
+  const end = new Date(now); end.setDate(end.getDate() + days);
+  return allPolicies.filter(p => {
+    const next = getNextDueDate(p.fup, p.mode);
+    if (!next) return false;
+    return next >= now && next <= end;
+  });
+}
+
+function getPoliciesThisMonth() {
+  const now = today();
+  const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  const end = new Date(now.getFullYear(), now.getMonth()+1, 0);
+  return allPolicies.filter(p => {
+    const next = getNextDueDate(p.fup, p.mode);
+    if (!next) return false;
+    return next >= start && next <= end;
+  });
+}
+
+function getPoliciesLastMonth() {
+  const now = today();
+  const start = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  const end = new Date(now.getFullYear(), now.getMonth(), 0);
+  return allPolicies.filter(p => {
+    const fup = parseDate(p.fup);
+    if (!fup) return false;
+    // check if FUP falls in last month range (these are likely unpaid)
+    return fup >= start && fup <= end && (p.status === 'Inforce' || p.status === 'Lapsed');
+  });
+}
+
+function getPoliciesNextMonth() {
+  const now = today();
+  const start = new Date(now.getFullYear(), now.getMonth()+1, 1);
+  const end = new Date(now.getFullYear(), now.getMonth()+2, 0);
+  return allPolicies.filter(p => {
+    const next = getNextDueDate(p.fup, p.mode);
+    if (!next) return false;
+    return next >= start && next <= end;
+  });
+}
+
+function getPoliciesGrace() {
+  return allPolicies.filter(p => {
+    const s = getPolicyDueStatus(p);
+    return s && s.type === 'grace';
+  });
+}
+
+function getPoliciesDateRange(start, end) {
+  const s = new Date(start); const e = new Date(end);
+  return allPolicies.filter(p => {
+    const next = getNextDueDate(p.fup, p.mode);
+    if (!next) return false;
+    return next >= s && next <= e;
+  });
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function updateDashboard() {
+  const total = allPolicies.length;
+  const active = allPolicies.filter(p => p.status === 'Inforce').length;
+  const lapsed = allPolicies.filter(p => p.status === 'Lapsed').length;
+  const matured = allPolicies.filter(p => p.status === 'Matured').length;
+  const paidup = allPolicies.filter(p => p.status === 'Paid Up').length;
+  const annualPremium = allPolicies.filter(p=>p.status==='Inforce').reduce((s,p)=>{
+    const pm = Number(p.premium)||0;
+    switch(p.mode){case'Monthly':return s+pm*12;case'Quarterly':return s+pm*4;case'Half-Yearly':return s+pm*2;default:return s+pm;}
+  }, 0);
+  const totalSA = allPolicies.filter(p=>p.status==='Inforce').reduce((s,p)=>s+(Number(p.sa)||0),0);
+  const dueThisMonth = getPoliciesThisMonth();
+  const dueAmount = dueThisMonth.reduce((s,p)=>s+(Number(p.premium)||0),0);
+  const graceCount = getPoliciesGrace().length;
+
+  setText('dash-total', total);
+  setText('dash-active', active);
+  setText('dash-lapsed', lapsed);
+  setText('ov-matured', matured);
+  setText('ov-paidup', paidup);
+  setText('ov-premium', fmtINR(annualPremium));
+  setText('ov-sa', fmtINR(totalSA));
+  setText('dash-due-count', dueThisMonth.length);
+  setText('dash-due-info', `${fmtINR(dueAmount)} total due · ${graceCount} in grace period`);
+  setText('policies-subtitle', `${total} policies · ${active} active · ${lapsed} lapsed`);
+  setText('policyCountBadge', `${total} Policies`);
+
+  // Greeting
+  const hr = new Date().getHours();
+  const greet = hr < 12 ? 'Good morning 👋' : hr < 17 ? 'Good afternoon 👋' : 'Good evening 👋';
+  setText('greetingText', greet);
+
+  // Reminders
+  updateReminders();
+  updateReports();
+}
+
+function setText(id, val) { const el = document.getElementById(id); if(el) el.textContent = val; }
+
+// ============================================================
+// SEARCH
+// ============================================================
+function handleGlobalSearch(query) {
+  const res = document.getElementById('dashSearchResults');
+  if (!query || query.length < 2) { res.style.display='none'; return; }
+  const q = query.toLowerCase();
+  const matches = allPolicies.filter(p =>
+    (p.name||'').toLowerCase().includes(q) ||
+    (p.policyno||'').toLowerCase().includes(q) ||
+    (p.mobile||'').includes(q)
+  ).slice(0,6);
+  if (!matches.length) { res.innerHTML='<div class="search-result-item"><div class="sri-name">No results found</div></div>'; res.style.display='block'; return; }
+  res.innerHTML = matches.map(p => `
+    <div class="search-result-item" onclick="openDetail(${p.id});document.getElementById('dashSearch').value='';document.getElementById('dashSearchResults').style.display='none'">
+      <div class="sri-name">${p.name}</div>
+      <div class="sri-sub">${p.policyno} · ${p.mobile} · ${p.status}</div>
+    </div>`).join('');
+  res.style.display = 'block';
+}
+
+// ============================================================
+// RENDER POLICIES
+// ============================================================
+function renderPolicies() {
+  const query = (document.getElementById('policySearch').value||'').toLowerCase();
+  let filtered = currentFilter === 'all' ? [...allPolicies] : allPolicies.filter(p => p.status === currentFilter);
+  if (query) {
+    filtered = filtered.filter(p =>
+      (p.name||'').toLowerCase().includes(query) ||
+      (p.policyno||'').toLowerCase().includes(query) ||
+      (p.mobile||'').includes(query)
+    );
+  }
+  const list = document.getElementById('policyList');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">🔍</div><div class="es-title">No policies found</div><div class="es-sub">Try a different search or filter</div></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(p => policyCard(p)).join('') + '<div style="height:20px"></div>';
+}
+
+function policyCard(p) {
+  const badge = { Inforce:'badge-active', Lapsed:'badge-lapsed', Matured:'badge-matured', 'Paid Up':'badge-paidup', Closed:'badge-closed' }[p.status] || 'badge-closed';
+  const next = getNextDueDate(p.fup, p.mode);
+  return `<div class="policy-card" onclick="openDetail(${p.id})">
+    <div class="pc-top">
+      <div><div class="pc-name">${esc(p.name)}</div><div class="pc-num">${esc(p.planno||'')}${p.planname?' - '+esc(p.planname):''} · ${esc(p.policyno)}</div></div>
+      <span class="pc-badge ${badge}">${p.status}</span>
+    </div>
+    <div class="pc-row">
+      <div class="pc-info"><div class="pi-lbl">Premium</div><div class="pi-val">${fmtINR(p.premium)}/${modeShort(p.mode)}</div></div>
+      <div class="pc-info"><div class="pi-lbl">FUP</div><div class="pi-val">${fmtDate(p.fup)}</div></div>
+      <div class="pc-info"><div class="pi-lbl">Sum Assured</div><div class="pi-val">${fmtINR(p.sa)}</div></div>
+    </div>
+    <div class="pc-actions">
+      <button class="pc-btn btn-call" onclick="event.stopPropagation();callCustomer('${esc(p.mobile)}','${esc(p.name)}')">📞 Call</button>
+      <button class="pc-btn btn-wa" onclick="event.stopPropagation();whatsappCustomer('${esc(p.mobile)}','${esc(p.name)}','${fmtDate(next)}')">💬 WA</button>
+      <button class="pc-btn btn-edit" onclick="event.stopPropagation();editPolicy(${p.id})">✏️ Edit</button>
+      <button class="pc-btn btn-del" onclick="event.stopPropagation();confirmDelete(${p.id},'${esc(p.name)}')">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function modeShort(m) { return {Yearly:'yr','Half-Yearly':'6m',Quarterly:'qtr',Monthly:'mo',Single:'once'}[m]||m; }
+function filterPolicies(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderPolicies();
+}
+
+// ============================================================
+// PREMIUM DUE
+// ============================================================
+function setDueTab(tab, el) {
+  currentDueTab = tab;
+  document.querySelectorAll('.due-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('dateRangeRow').style.display = tab === 'daterange' ? 'flex' : 'none';
+  renderDue();
+}
+
+function renderDue() {
+  let policies = [];
+  const now = today();
+  switch(currentDueTab) {
+    case 'thisMonth': policies = getPoliciesThisMonth(); break;
+    case 'lastMonth': policies = getPoliciesLastMonth(); break;
+    case 'nextMonth': policies = getPoliciesNextMonth(); break;
+    case 'grace': policies = getPoliciesGrace(); break;
+    case '7days': policies = getPoliciesDueIn(7); break;
+    case '15days': policies = getPoliciesDueIn(15); break;
+    case '20days': policies = getPoliciesDueIn(20); break;
+    case 'daterange': {
+      const s = document.getElementById('drStart').value;
+      const e = document.getElementById('drEnd').value;
+      if (s && e) policies = getPoliciesDateRange(s, e); break;
+    }
+  }
+
+  const totalAmt = policies.reduce((s,p)=>s+(Number(p.premium)||0),0);
+  const graceCount = policies.filter(p => { const s2=getPolicyDueStatus(p); return s2&&s2.type==='grace'; }).length;
+  const overdueCount = policies.filter(p => { const s2=getPolicyDueStatus(p); return s2&&(s2.type==='lapsed'||s2.diff<0); }).length;
+
+  setText('due-count-card', policies.length);
+  setText('due-amount-card', fmtINR(totalAmt));
+  setText('due-grace-card', graceCount);
+  setText('due-overdue-card', overdueCount);
+
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  setText('due-subtitle', `${monthNames[now.getMonth()]} ${now.getFullYear()} · ${policies.length} policies pending`);
+
+  const list = document.getElementById('dueList');
+  if (!policies.length) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">✅</div><div class="es-title">No premiums due</div><div class="es-sub">All caught up in this period!</div></div>`;
+    return;
+  }
+
+  // Sort by next due date
+  policies.sort((a,b) => {
+    const da = getNextDueDate(a.fup, a.mode);
+    const db2 = getNextDueDate(b.fup, b.mode);
+    if (!da) return 1; if (!db2) return -1;
+    return da - db2;
+  });
+
+  list.innerHTML = policies.map(p => {
+    const next = getNextDueDate(p.fup, p.mode);
+    const diff = next ? daysDiff(now, next) : 0;
+    let dayLabel, dayClass;
+    if (diff < -30) { dayLabel = `Lapsed ${Math.abs(diff)}d`; dayClass = 'overdue'; }
+    else if (diff < 0) { dayLabel = `Grace ${Math.abs(diff)}d`; dayClass = 'grace'; }
+    else if (diff === 0) { dayLabel = 'Due Today'; dayClass = 'overdue'; }
+    else if (diff <= 7) { dayLabel = `Due in ${diff}d`; dayClass = 'soon'; }
+    else { dayLabel = `Due ${fmtDate(next)}`; dayClass = 'ok'; }
+    return `<div class="due-item" onclick="openDetail(${p.id})">
+      <div class="di-top">
+        <div class="di-name">${esc(p.name)}</div>
+        <span class="di-days ${dayClass}">${dayLabel}</span>
+      </div>
+      <div class="di-row">
+        <div class="di-policy">${esc(p.policyno)} · ${esc(p.planname||p.planno||'—')}</div>
+        <div class="di-amount">${fmtINR(p.premium)}</div>
+      </div>
+      <div class="di-actions">
+        <button class="di-btn" style="background:#EEF3FF;color:var(--royal)" onclick="event.stopPropagation();callCustomer('${esc(p.mobile)}','${esc(p.name)}')">📞 Call</button>
+        <button class="di-btn" style="background:#F0FDF4;color:#16A34A" onclick="event.stopPropagation();whatsappCustomer('${esc(p.mobile)}','${esc(p.name)}','${fmtDate(next)}')">💬 Remind</button>
+      </div>
+    </div>`;
+  }).join('') + '<div style="height:20px"></div>';
+}
+
+// ============================================================
+// REPORTS
+// ============================================================
+function updateReports() {
+  const active = allPolicies.filter(p=>p.status==='Inforce');
+  const lapsed = allPolicies.filter(p=>p.status==='Lapsed');
+  const dueMonth = getPoliciesThisMonth();
+  const now = today();
+  const soon90 = allPolicies.filter(p => {
+    const m = parseDate(p.maturity); if (!m) return false;
+    const d = daysDiff(now, m); return d >= 0 && d <= 90;
+  });
+  const annualPrem = active.reduce((s,p)=>{
+    const pm=Number(p.premium)||0;
+    switch(p.mode){case'Monthly':return s+pm*12;case'Quarterly':return s+pm*4;case'Half-Yearly':return s+pm*2;default:return s+pm;}
+  },0);
+  const totalSA = active.reduce((s,p)=>s+(Number(p.sa)||0),0);
+
+  setText('rep-total', allPolicies.length);
+  setText('rep-active', active.length);
+  setText('rep-lapsed', lapsed.length);
+  setText('rep-annual', fmtINR(annualPrem));
+  setText('rep-due-month', dueMonth.length);
+  setText('rep-maturing', soon90.length);
+  setText('rep-sa', fmtINR(totalSA));
+  setText('report-subtitle', `${new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})} · Live data`);
+
+  // Mode chart
+  const modes = ['Yearly','Half-Yearly','Quarterly','Monthly'];
+  const counts = modes.map(m => allPolicies.filter(p=>p.mode===m).length);
+  const maxC = Math.max(...counts, 1);
+  const bars = document.getElementById('mode-chart-bars');
+  const lbls = document.getElementById('mode-chart-labels');
+  if (bars) {
+    bars.innerHTML = counts.map((c,i) => `<div class="bar ${i===counts.indexOf(Math.max(...counts))?'hi':''}" style="height:${Math.max(10,(c/maxC)*100)}%" title="${modes[i]}: ${c}"></div>`).join('');
+  }
+  if (lbls) {
+    lbls.innerHTML = modes.map((m,i)=>`<span style="font-size:8px;color:var(--muted);text-align:center">${m.split('-')[0]}<br/><b style="color:var(--text)">${counts[i]}</b></span>`).join('');
+  }
+}
+
+function showReportDetail(type) {
+  currentReportType = type;
+  let data, title;
+  const now = today();
+  switch(type) {
+    case 'active': data = allPolicies.filter(p=>p.status==='Inforce'); title = '📗 Active Policy Report'; break;
+    case 'lapsed': data = allPolicies.filter(p=>p.status==='Lapsed'); title = '📕 Lapsed Policy Report'; break;
+    case 'due': data = getPoliciesThisMonth(); title = '📅 Premium Due Report'; break;
+    case 'maturity': data = allPolicies.filter(p=>{const m=parseDate(p.maturity);if(!m)return false;const d=daysDiff(now,m);return d>=0&&d<=90;}); title = '🎯 Maturity Report (90 days)'; break;
+    default: data = allPolicies; title = '📋 Complete Policy Report';
+  }
+  document.getElementById('reportDetailTitle').textContent = title;
+  document.getElementById('reportDetailContent').innerHTML = reportTable(data, type);
+  document.getElementById('reportDetailModal').classList.add('show');
+}
+
+function reportTable(data, type) {
+  if (!data.length) return '<div class="empty-state" style="padding:24px"><div class="es-icon">📊</div><div class="es-title">No data</div></div>';
+  const now = today();
+  return `<table style="width:100%;border-collapse:collapse;font-size:11px">
+    <thead><tr style="background:var(--royal);color:white">
+      <th style="padding:8px;text-align:left;white-space:nowrap">Name</th>
+      <th style="padding:8px;text-align:left;white-space:nowrap">Policy No.</th>
+      <th style="padding:8px;text-align:left;white-space:nowrap">Plan</th>
+      <th style="padding:8px;text-align:right;white-space:nowrap">Premium</th>
+      <th style="padding:8px;text-align:left;white-space:nowrap">${type==='maturity'?'Maturity':'FUP'}</th>
+      <th style="padding:8px;text-align:left;white-space:nowrap">Status</th>
+    </tr></thead>
+    <tbody>${data.map((p,i)=>`<tr style="background:${i%2?'var(--surface)':'white'}">
+      <td style="padding:8px;font-weight:600">${esc(p.name)}</td>
+      <td style="padding:8px;color:var(--muted)">${esc(p.policyno)}</td>
+      <td style="padding:8px">${esc(p.planname||p.planno||'—')}</td>
+      <td style="padding:8px;text-align:right;font-weight:700;color:var(--royal)">${fmtINR(p.premium)}</td>
+      <td style="padding:8px;color:var(--muted)">${fmtDate(type==='maturity'?p.maturity:p.fup)}</td>
+      <td style="padding:8px"><span style="background:${statusColor(p.status)};padding:2px 6px;border-radius:4px;font-size:9px;font-weight:700">${p.status}</span></td>
+    </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function statusColor(s) { return {Inforce:'#ECFDF5',Lapsed:'#FEF2F2',Matured:'#EEF2FF','Paid Up':'#FFFBEB',Closed:'#F1F5F9'}[s]||'#F1F5F9'; }
+
+function exportCurrentReport(fmt) {
+  const now = today();
+  let data;
+  switch(currentReportType) {
+    case 'active': data = allPolicies.filter(p=>p.status==='Inforce'); break;
+    case 'lapsed': data = allPolicies.filter(p=>p.status==='Lapsed'); break;
+    case 'due': data = getPoliciesThisMonth(); break;
+    case 'maturity': data = allPolicies.filter(p=>{const m=parseDate(p.maturity);if(!m)return false;const d=daysDiff(now,m);return d>=0&&d<=90;}); break;
+    default: data = allPolicies;
+  }
+  if (fmt === 'csv') { exportCSVData(data); }
+  else { printReportData(data); }
+}
+
+// ============================================================
+// EXPORT
+// ============================================================
+function exportCSV(type) {
+  exportCSVData(type === 'all' ? allPolicies : allPolicies.filter(p=>p.status===type));
+}
+
+function exportCSVData(data) {
+  const headers = ['Name','Mobile','Email','Policy No','Plan No','Plan Name','Sum Assured','Premium','Mode','DOC','FUP','Maturity','DOB','Status','Nominee','Notes'];
+  const rows = data.map(p => [
+    p.name||'', p.mobile||'', p.email||'', p.policyno||'', p.planno||'', p.planname||'',
+    p.sa||'', p.premium||'', p.mode||'', p.doc||'', p.fup||'', p.maturity||'', p.dob||'',
+    p.status||'', p.nominee||'', p.notes||''
+  ].map(v => `"${String(v).replace(/"/g,'""')}"`).join(','));
+  const csv = [headers.join(','), ...rows].join('\n');
+  download('LIC_Policies_' + new Date().toISOString().slice(0,10) + '.csv', 'text/csv', csv);
+  showToast('📊 CSV exported successfully!');
+}
+
+function exportJSON() {
+  const data = JSON.stringify({ policies: allPolicies, exported: new Date().toISOString() }, null, 2);
+  download('LIC_Backup_' + new Date().toISOString().slice(0,10) + '.json', 'application/json', data);
+  showToast('💾 JSON backup exported!');
+}
+
+function backupData() { exportJSON(); }
+
+function restoreBackup(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      const policies = data.policies || data;
+      if (!Array.isArray(policies)) throw new Error('Invalid format');
+      showConfirm('📥', 'Restore Backup?', `This will import ${policies.length} policies. Existing policies with same numbers will be updated.`, async () => {
+        for (const p of policies) {
+          try { await dbAdd(p); } catch { await dbPut(p); }
+        }
+        await loadAllPolicies();
+        refreshAll();
+        showToast(`✅ Restored ${policies.length} policies!`);
+      });
+    } catch(err) { showToast('❌ Invalid backup file'); }
+  };
+  reader.readAsText(file);
+  input.value = '';
+}
+
+function printReport() {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;inset:0;background:white;z-index:9999;padding:20px;overflow:auto';
+  const now = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  el.innerHTML = `<div style="text-align:center;margin-bottom:20px">
+    <h2 style="color:#1A56DB;font-size:20px">LIC Policy Manager - Complete Report</h2>
+    <p style="color:#666;font-size:13px">Generated on ${now} · Total: ${allPolicies.length} policies</p>
+  </div>
+  ${reportTable(allPolicies, 'all')}
+  <div style="margin-top:16px;text-align:center">
+    <button onclick="window.print();this.closest('div[style]').remove()" style="background:#1A56DB;color:white;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;margin-right:10px">🖨️ Print</button>
+    <button onclick="this.closest('div[style]').remove()" style="background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Close</button>
+  </div>`;
+  document.body.appendChild(el);
+}
+
+function printReportData(data) {
+  const el = document.createElement('div');
+  el.style.cssText = 'position:fixed;inset:0;background:white;z-index:9999;padding:20px;overflow:auto';
+  el.innerHTML = `<div style="text-align:center;margin-bottom:20px">
+    <h2 style="color:#1A56DB;font-size:18px">LIC Policy Manager Report</h2>
+    <p style="color:#666;font-size:12px">${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})} · ${data.length} records</p>
+  </div>
+  ${reportTable(data, currentReportType)}
+  <div style="margin-top:16px;text-align:center">
+    <button onclick="window.print();this.closest('div[style]').remove()" style="background:#1A56DB;color:white;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer;margin-right:10px">🖨️ Print</button>
+    <button onclick="this.closest('div[style]').remove()" style="background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:10px 24px;font-size:14px;font-weight:600;cursor:pointer">Close</button>
+  </div>`;
+  document.body.appendChild(el);
+}
+
+function download(filename, type, content) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = filename; a.click();
+}
+
+// ============================================================
+// REMINDERS
+// ============================================================
+function updateReminders() {
+  const now = today();
+  const list = document.getElementById('reminderList');
+  let items = [];
+  let notifCount = 0;
+
+  allPolicies.forEach(p => {
+    // Birthday reminders
+    if (p.dob) {
+      const dob = parseDate(p.dob);
+      if (dob) {
+        const birthday = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+        const diff = daysDiff(now, birthday);
+        if (diff === 0) {
+          items.push({ type:'bday', priority:1, p, msg:`🎂 Birthday Today!`, sub:`Wish ${p.name} a happy birthday` });
+          notifCount++;
+        } else if (diff > 0 && diff <= 7) {
+          items.push({ type:'bday', priority:2, p, msg:`🎂 Birthday in ${diff} day${diff>1?'s':''}`, sub:`${p.name}'s birthday on ${fmtDate(birthday)}` });
+          notifCount++;
+        }
+      }
+    }
+
+    // Maturity reminders
+    if (p.maturity) {
+      const mat = parseDate(p.maturity);
+      if (mat) {
+        const diff = daysDiff(now, mat);
+        if (diff >= 0 && diff <= 90) {
+          const urgent = diff <= 7;
+          items.push({ type:'maturity', priority: urgent?1:3, p, msg:`🎯 Maturity in ${diff} days`, sub:`${p.name} · ${p.policyno} · ${fmtINR(p.sa)}`, diff });
+          notifCount++;
+        }
+      }
+    }
+
+    // Due reminders (7 days)
+    const next = getNextDueDate(p.fup, p.mode);
+    if (next) {
+      const diff = daysDiff(now, next);
+      if (diff >= 0 && diff <= 7 && p.status === 'Inforce') {
+        items.push({ type:'due', priority: diff<=3?1:2, p, msg: diff===0?`💰 Premium Due Today`:`💰 Premium due in ${diff} days`, sub:`${p.name} · ${p.policyno} · ${fmtINR(p.premium)}`, diff });
+        notifCount++;
+      }
+      // Grace
+      if (diff < 0 && diff >= -30 && (p.status==='Inforce'||p.status==='Lapsed')) {
+        items.push({ type:'grace', priority:1, p, msg:`⚠️ In Grace Period (${Math.abs(diff)} days overdue)`, sub:`${p.name} · ${p.policyno} · ${fmtINR(p.premium)}` });
+        notifCount++;
+      }
+    }
+  });
+
+  items.sort((a,b) => a.priority - b.priority);
+
+  setText('notifCount', notifCount);
+
+  const bannerTitle = notifCount > 0 ? `${notifCount} alert${notifCount>1?'s':''} need your attention` : 'No pending alerts today';
+  const bannerSub = items.length ? items[0].msg : 'All good! Tap to view details';
+  setText('reminderBannerTitle', bannerTitle);
+  setText('reminderBannerSub', bannerSub);
+
+  if (!items.length) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">✅</div><div class="es-title">All clear!</div><div class="es-sub">No birthdays, maturities, or premium due reminders today.</div></div>`;
+    return;
+  }
+
+  list.innerHTML = items.map(item => {
+    const { type, p, msg, sub } = item;
+    if (type === 'bday') return `<div class="bday-card" onclick="openDetail(${p.id})">
+      <div class="bday-icon">🎂</div>
+      <div class="bday-info"><div class="bi-name">${msg}</div><div class="bi-sub">${sub}</div></div>
+      <button class="bday-btn" onclick="event.stopPropagation();callCustomer('${esc(p.mobile)}','${esc(p.name)}')">Call</button>
+    </div>`;
+    if (type === 'maturity') return `<div class="maturity-card" onclick="openDetail(${p.id})">
+      <div style="font-size:24px;flex-shrink:0">🎯</div>
+      <div class="maturity-info"><div class="mi-name">${esc(p.name)}</div><div class="mi-sub">${sub}</div></div>
+      <div class="maturity-days">${item.diff}d<div style="font-size:8px">left</div></div>
+    </div>`;
+    const color = type==='grace'?'var(--danger)':type==='due'&&item.diff<=3?'var(--warning)':'var(--royal)';
+    return `<div class="due-item" onclick="openDetail(${p.id})">
+      <div class="di-top"><div class="di-name" style="color:${color}">${msg}</div></div>
+      <div class="di-row"><div class="di-policy">${sub}</div></div>
+      <div class="di-actions">
+        <button class="di-btn" style="background:#EEF3FF;color:var(--royal)" onclick="event.stopPropagation();callCustomer('${esc(p.mobile)}','${esc(p.name)}')">📞 Call</button>
+        <button class="di-btn" style="background:#F0FDF4;color:#16A34A" onclick="event.stopPropagation();whatsappCustomer('${esc(p.mobile)}','${esc(p.name)}','${fmtDate(getNextDueDate(p.fup,p.mode))}')">💬 Remind</button>
+      </div>
+    </div>`;
+  }).join('') + '<div style="height:80px"></div>';
+}
+
+// ============================================================
+// CUSTOMER DETAIL
+// ============================================================
+function openDetail(id) {
+  const p = allPolicies.find(x => x.id === id);
+  if (!p) return;
+  const next = getNextDueDate(p.fup, p.mode);
+  const badge = { Inforce:'badge-active', Lapsed:'badge-lapsed', Matured:'badge-matured', 'Paid Up':'badge-paidup', Closed:'badge-closed' }[p.status] || '';
+  const sheet = document.getElementById('detailSheet');
+  sheet.innerHTML = `
+    <div class="detail-hero">
+      <div class="detail-avatar">👤</div>
+      <div class="detail-cname">${esc(p.name)}</div>
+      <div class="detail-cnum">${esc(p.mobile)}${p.email?' · '+esc(p.email):''}</div>
+      <span class="detail-status ${badge}">${p.status}</span>
+    </div>
+    <div class="detail-action-row">
+      <button class="det-btn det-call" onclick="callCustomer('${esc(p.mobile)}','${esc(p.name)}')">📞 Call</button>
+      <button class="det-btn det-wa" onclick="whatsappCustomer('${esc(p.mobile)}','${esc(p.name)}','${fmtDate(next)}')">💬 WhatsApp</button>
+      <button class="det-btn det-edit" onclick="editPolicy(${p.id});closeDetail()">✏️ Edit</button>
+      <button class="det-btn det-del" onclick="confirmDelete(${p.id},'${esc(p.name)}');closeDetail()">🗑️</button>
+    </div>
+    <div class="detail-section">
+      <div class="ds-title">Customer Info</div>
+      <div class="detail-grid">
+        <div class="dg-item"><div class="dg-lbl">Date of Birth</div><div class="dg-val">${fmtDate(p.dob)}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Address</div><div class="dg-val">${esc(p.address||'—')}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Nominee</div><div class="dg-val">${esc(p.nominee||'—')}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Notes</div><div class="dg-val">${esc(p.notes||'—')}</div></div>
+      </div>
+      <div class="ds-title">Policy Details</div>
+      <div class="detail-grid">
+        <div class="dg-item"><div class="dg-lbl">Policy Number</div><div class="dg-val">${esc(p.policyno)}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Plan</div><div class="dg-val">${esc(p.planno||'')} ${esc(p.planname||'')}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Sum Assured</div><div class="dg-val" style="color:var(--success)">${fmtINR(p.sa)}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Premium</div><div class="dg-val" style="color:var(--royal)">${fmtINR(p.premium)} / ${p.mode}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Annual Premium</div><div class="dg-val">${fmtINR(annualFromPremium(p))}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Policy Term</div><div class="dg-val">${p.term ? p.term+' years' : '—'}</div></div>
+      </div>
+      <div class="ds-title">Important Dates</div>
+      <div class="detail-grid">
+        <div class="dg-item"><div class="dg-lbl">DOC</div><div class="dg-val">${fmtDate(p.doc)}</div></div>
+        <div class="dg-item"><div class="dg-lbl">FUP</div><div class="dg-val">${fmtDate(p.fup)}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Next Due</div><div class="dg-val" style="color:var(--warning)">${fmtDate(next)}</div></div>
+        <div class="dg-item"><div class="dg-lbl">Maturity</div><div class="dg-val" style="color:var(--purple)">${fmtDate(p.maturity)}</div></div>
+      </div>
+      <div class="ds-title">Documents</div>
+      <div class="doc-grid">
+        ${docItem(p,'aadhaar','🪪','Aadhaar Card')}
+        ${docItem(p,'pan','🗂️','PAN Card')}
+        ${docItem(p,'bond','📄','Policy Bond')}
+        ${docItem(p,'receipt','🧾','Premium Receipt')}
+      </div>
+    </div>
+    <div style="height:40px"></div>`;
+  document.getElementById('detailOverlay').classList.add('show');
+}
+
+function docItem(p, key, icon, label) {
+  const hasDoc = p.docs && p.docs[key];
+  return `<div class="doc-item ${hasDoc?'uploaded':''}" onclick="handleDocUpload(${p.id},'${key}')">
+    <div class="doc-icon">${icon}</div>
+    <div class="doc-name">${label}</div>
+    <div class="doc-sub">${hasDoc?'✅ Uploaded':'Tap to upload'}</div>
+  </div>`;
+}
+
+function handleDocUpload(policyId, docKey) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'image/*,.pdf';
+  inp.onchange = async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async ev => {
+      const p = allPolicies.find(x=>x.id===policyId);
+      if (!p) return;
+      if (!p.docs) p.docs = {};
+      p.docs[docKey] = { name: file.name, data: ev.target.result.slice(0,100) + '...truncated' };
+      await dbPut(p);
+      showToast(`✅ ${docKey} uploaded for ${p.name}`);
+      openDetail(policyId);
+    };
+    reader.readAsDataURL(file);
+  };
+  inp.click();
+}
+
+function annualFromPremium(p) {
+  const pm = Number(p.premium)||0;
+  switch(p.mode){case'Monthly':return pm*12;case'Quarterly':return pm*4;case'Half-Yearly':return pm*2;default:return pm;}
+}
+
+function closeDetail() { document.getElementById('detailOverlay').classList.remove('show'); }
+
+// ============================================================
+// ADD / EDIT POLICY
+// ============================================================
+function showAddPolicy() {
+  document.getElementById('editPolicyId').value = '';
+  document.getElementById('modalTitle').textContent = '➕ Add New Policy';
+  document.getElementById('savePolicyBtn').textContent = '💾 Save Policy';
+  ['name','mobile','email','address','dob','policyno','planno','planname','sa','premium','mode','term','doc','fup','maturity','status','nominee','notes'].forEach(id => {
+    const el = document.getElementById('f-'+id);
+    if (el) { el.tagName==='SELECT' ? el.selectedIndex=0 : el.value=''; el.classList.remove('error'); }
+  });
+  document.getElementById('addPolicyModal').classList.add('show');
+}
+
+function editPolicy(id) {
+  const p = allPolicies.find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('editPolicyId').value = id;
+  document.getElementById('modalTitle').textContent = '✏️ Edit Policy';
+  document.getElementById('savePolicyBtn').textContent = '💾 Update Policy';
+  const map = {name:'name',mobile:'mobile',email:'email',address:'address',dob:'dob',policyno:'policyno',planno:'planno',planname:'planname',sa:'sa',premium:'premium',mode:'mode',term:'term',doc:'doc',fup:'fup',maturity:'maturity',status:'status',nominee:'nominee',notes:'notes'};
+  Object.entries(map).forEach(([field,key]) => {
+    const el = document.getElementById('f-'+field);
+    if (el && p[key] !== undefined) el.value = p[key];
+  });
+  document.getElementById('addPolicyModal').classList.add('show');
+}
+
+async function savePolicy() {
+  const btn = document.getElementById('savePolicyBtn');
+  const editId = document.getElementById('editPolicyId').value;
+
+  // Collect fields
+  const getVal = id => (document.getElementById('f-'+id)||{}).value || '';
+  const name = getVal('name').trim();
+  const mobile = getVal('mobile').trim();
+  const policyno = getVal('policyno').trim();
+  const sa = getVal('sa');
+  const premium = getVal('premium');
+  const mode = getVal('mode');
+  const doc = getVal('doc');
+  const fup = getVal('fup');
+
+  // Validate
+  let valid = true;
+  const require = (id, val) => {
+    const el = document.getElementById('f-'+id);
+    if (!val) { if(el) el.classList.add('error'); valid=false; }
+    else if(el) el.classList.remove('error');
+  };
+  require('name', name); require('mobile', mobile); require('policyno', policyno);
+  require('sa', sa); require('premium', premium); require('doc', doc); require('fup', fup);
+
+  if (mobile && !/^\d{10}$/.test(mobile.replace(/\s/g,''))) {
+    document.getElementById('f-mobile').classList.add('error');
+    showToast('❌ Enter a valid 10-digit mobile number'); return;
+  }
+
+  if (!valid) { showToast('❌ Please fill all required fields'); return; }
+
+  // Duplicate check
+  if (!editId) {
+    const existing = allPolicies.find(p => p.policyno === policyno);
+    if (existing) { document.getElementById('f-policyno').classList.add('error'); showToast('❌ Policy number already exists!'); return; }
+  }
+
+  btn.disabled = true; btn.textContent = 'Saving…';
+
+  const policy = {
+    name, mobile: mobile.replace(/\s/g,''), email:getVal('email'), address:getVal('address'),
+    dob:getVal('dob'), policyno, planno:getVal('planno'), planname:getVal('planname'),
+    sa: Number(sa), premium: Number(premium), mode, term:getVal('term'),
+    doc, fup, maturity:getVal('maturity')||autoMaturity(doc,getVal('term')),
+    status:getVal('status'), nominee:getVal('nominee'), notes:getVal('notes'),
+    createdAt: editId ? undefined : new Date().toISOString(),
+    updatedAt: new Date().toISOString()
+  };
+
+  try {
+    if (editId) {
+      policy.id = Number(editId);
+      const orig = allPolicies.find(p=>p.id===policy.id);
+      if (orig) { policy.createdAt = orig.createdAt; policy.docs = orig.docs; }
+      await dbPut(policy);
+      showToast('✅ Policy updated successfully!');
+    } else {
+      await dbAdd(policy);
+      showToast('✅ Policy saved successfully!');
+    }
+    await loadAllPolicies();
+    refreshAll();
+    closeModal('addPolicyModal');
+  } catch(e) {
+    showToast('❌ Error: ' + (e.message||'Unknown error'));
+  } finally {
+    btn.disabled = false; btn.textContent = editId ? '💾 Update Policy' : '💾 Save Policy';
+  }
+}
+
+function autoMaturity(doc, term) {
+  if (!doc || !term) return '';
+  const d = parseDate(doc); if (!d) return '';
+  d.setFullYear(d.getFullYear() + Number(term));
+  return d.toISOString().slice(0,10);
+}
+
+// ============================================================
+// DELETE
+// ============================================================
+function confirmDelete(id, name) {
+  showConfirm('🗑️', 'Delete Policy?', `Delete policy for "${name}"? This cannot be undone.`, async () => {
+    await dbDelete(id);
+    await loadAllPolicies();
+    refreshAll();
+    showToast(`🗑️ Policy for ${name} deleted`);
+  });
+}
+
+async function clearAllData() {
+  showConfirm('⚠️', 'Clear ALL Data?', 'This will permanently delete ALL policies. Make sure to export a backup first!', async () => {
+    const tx = db.transaction('policies', 'readwrite');
+    tx.objectStore('policies').clear();
+    tx.oncomplete = async () => {
+      await loadAllPolicies();
+      refreshAll();
+      showToast('🗑️ All data cleared');
+    };
+  });
+}
+
+// ============================================================
+// PROFILE
+// ============================================================
+function openProfileEdit() {
+  document.getElementById('p-name').value = settings.advisorName || '';
+  document.getElementById('p-code').value = settings.agencyCode || '';
+  document.getElementById('p-branch').value = settings.branch || '';
+  document.getElementById('p-irda').value = settings.irda || '';
+  document.getElementById('profileEditModal').classList.add('show');
+}
+
+async function saveProfile() {
+  settings.advisorName = document.getElementById('p-name').value.trim() || 'Advisor';
+  settings.agencyCode = document.getElementById('p-code').value.trim();
+  settings.branch = document.getElementById('p-branch').value.trim();
+  settings.irda = document.getElementById('p-irda').value.trim();
+  await dbSetting('profile', settings);
+  applyProfileUI();
+  closeModal('profileEditModal');
+  showToast('✅ Profile saved!');
+}
+
+function applyProfileUI() {
+  setText('advisorDisplayName', settings.advisorName || 'Advisor');
+  setText('profileNameDisplay', settings.advisorName || 'Advisor');
+  const sub = [settings.agencyCode && `Agency: ${settings.agencyCode}`, settings.branch && `${settings.branch}`].filter(Boolean).join(' · ');
+  setText('profileCodeDisplay', sub || 'LIC Advisor');
+  const badge = settings.irda ? `IRDA: ${settings.irda}` : 'LIC Advisor';
+  setText('profileBadge', badge);
+}
+
+function handleAvatarUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = document.getElementById('profileAvatarImg');
+    img.src = e.target.result; img.style.display='block';
+    document.getElementById('profileAvatarEmoji').style.display='none';
+    dbSetting('avatar', e.target.result);
+    showToast('✅ Profile photo updated!');
+  };
+  reader.readAsDataURL(file);
+}
+
+async function toggleSetting(key, el) {
+  el.classList.toggle('off');
+  const on = !el.classList.contains('off');
+  settings[key] = on;
+  await dbSetting('profile', settings);
+  const msgs = { pin: on ? '🔒 PIN lock enabled' : '🔓 PIN lock disabled', dark: on ? '🌚 Dark mode on' : '☀️ Light mode' };
+  showToast(msgs[key] || '⚙️ Setting updated');
+}
+
+// ============================================================
+// CALL / WHATSAPP
+// ============================================================
+function callCustomer(mobile, name) {
+  if (!mobile) { showToast('❌ No mobile number'); return; }
+  const num = mobile.replace(/\D/g,'');
+  if (!/^\d{10,12}$/.test(num)) { showToast('❌ Invalid mobile number'); return; }
+  window.open('tel:+91' + num.replace(/^0+/,'').replace(/^91/,''));
+  showToast(`📞 Calling ${name}…`);
+}
+
+function whatsappCustomer(mobile, name, dueDate) {
+  if (!mobile) { showToast('❌ No mobile number'); return; }
+  const num = '91' + mobile.replace(/\D/g,'').replace(/^0+/,'').replace(/^91/,'');
+  const msg = encodeURIComponent(`Dear ${name},\n\nYour LIC premium is due on *${dueDate}*.\n\nKindly pay your premium before the due date to keep your policy active.\n\nFor any queries, please contact me.\n\nThank you 🙏`);
+  window.open(`https://wa.me/${num}?text=${msg}`);
+  showToast(`💬 Opening WhatsApp for ${name}…`);
+}
+
+// ============================================================
+// SAMPLE DATA
+// ============================================================
+async function loadSampleData() {
+  if (allPolicies.length > 0) {
+    showToast('ℹ️ Data already exists. Clear first to load samples.'); return;
+  }
+  const samples = [
+    { name:'Priya Sharma', mobile:'9876543210', policyno:'987654321', planno:'915', planname:'Jeevan Anand', sa:500000, premium:8200, mode:'Yearly', doc:'2020-07-15', fup:'2025-07-15', maturity:'2040-07-15', dob:'1985-06-10', status:'Inforce', nominee:'Amit Sharma', email:'priya@email.com', address:'123, Mumbai', notes:'' },
+    { name:'Amit Verma', mobile:'9765432100', policyno:'876543210', planno:'936', planname:'Jeevan Labh', sa:1000000, premium:12500, mode:'Yearly', doc:'2019-03-01', fup:'2025-03-01', maturity:'2039-03-01', dob:'1980-11-22', status:'Lapsed', nominee:'Sunita Verma', email:'', address:'Delhi', notes:'Needs revival call' },
+    { name:'Sunita Devi', mobile:'9654321000', policyno:'915123456', planno:'915', planname:'Jeevan Anand', sa:750000, premium:11200, mode:'Yearly', doc:'2018-08-10', fup:'2025-08-10', maturity:'2038-08-10', dob:'1978-08-15', status:'Inforce', nominee:'Ravi Devi', email:'', address:'Pune', notes:'' },
+    { name:'Ravi Shankar', mobile:'9543210000', policyno:'745234567', planno:'936', planname:'New Endowment', sa:500000, premium:6480, mode:'Quarterly', doc:'2021-04-01', fup:'2025-07-01', maturity:'2041-04-01', dob:'1975-03-30', status:'Inforce', nominee:'Meena Shankar', email:'', address:'Chennai', notes:'' },
+    { name:'Meena Gupta', mobile:'9432100000', policyno:'612345678', planno:'914', planname:'Jeevan Tarang', sa:600000, premium:9800, mode:'Yearly', doc:'2017-01-01', fup:'2025-01-01', maturity:'2037-01-01', dob:'1990-01-05', status:'Lapsed', nominee:'', email:'', address:'Jaipur', notes:'Follow up for revival' },
+    { name:'Deepak Mishra', mobile:'9321000000', policyno:'523456789', planno:'935', planname:'Jeevan Labh', sa:1200000, premium:14600, mode:'Yearly', doc:'2005-06-15', fup:'2025-06-15', maturity:'2025-06-15', dob:'1965-12-20', status:'Matured', nominee:'Kavita Mishra', email:'', address:'Varanasi', notes:'Maturity proceeds collected' },
+    { name:'Kavita Joshi', mobile:'9210000000', policyno:'765432100', planno:'814', planname:'New Endowment', sa:800000, premium:11200, mode:'Yearly', doc:'2019-06-20', fup:'2025-06-20', maturity:'2039-06-20', dob:'1988-06-25', status:'Inforce', nominee:'Rahul Joshi', email:'', address:'Nagpur', notes:'' },
+    { name:'Ramesh Yadav', mobile:'9100000001', policyno:'654321099', planno:'845', planname:'Jeevan Umang', sa:1500000, premium:14600, mode:'Yearly', doc:'2016-05-01', fup:'2025-05-01', maturity:'2046-05-01', dob:'1972-05-10', status:'Lapsed', nominee:'', email:'', address:'Lucknow', notes:'Grace period ending soon' },
+    { name:'Anita Singh', mobile:'9988776655', policyno:'111222333', planno:'920', planname:'Jeevan Saral', sa:300000, premium:3200, mode:'Monthly', doc:'2022-02-01', fup:'2026-07-01', maturity:'2042-02-01', dob:'1995-07-18', status:'Inforce', nominee:'Suresh Singh', email:'anita@gmail.com', address:'Bhopal', notes:'' },
+    { name:'Suresh Patel', mobile:'9877665544', policyno:'444555666', planno:'936', planname:'Jeevan Labh', sa:2000000, premium:22000, mode:'Half-Yearly', doc:'2015-09-01', fup:'2025-09-01', maturity:'2035-09-01', dob:'1968-09-05', status:'Inforce', nominee:'Rita Patel', email:'', address:'Ahmedabad', notes:'High value client' },
+  ];
+  for (const s of samples) {
+    try { await dbAdd({ ...s, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }); } catch(e) {}
+  }
+  await loadAllPolicies();
+  refreshAll();
+  showToast('✅ Sample data loaded! 10 policies added.');
+}
+
+// ============================================================
+// UI UTILITIES
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const screen = document.getElementById('screen-'+tab);
+  const nav = document.getElementById('nav-'+tab);
+  if (screen) screen.classList.add('active');
+  if (nav) nav.classList.add('active');
+  const fab = document.getElementById('fab');
+  if (fab) fab.style.display = ['dashboard','policies'].includes(tab) ? 'flex' : 'none';
+  if (tab === 'policies') renderPolicies();
+  if (tab === 'due') renderDue();
+  if (tab === 'reports') updateReports();
+  if (tab === 'reminders') updateReminders();
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function handleOverlayClick(e) { if (e.target === e.currentTarget) e.currentTarget.classList.remove('show'); }
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toast-msg');
+  m.textContent = msg;
+  clearTimeout(toastTimer);
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+let confirmCallback;
+function showConfirm(icon, title, msg, cb) {
+  setText('confirmIcon', icon); setText('confirmTitle', title); setText('confirmMsg', msg);
+  confirmCallback = cb;
+  document.getElementById('confirmOkBtn').onclick = () => { closeConfirm(); if(confirmCallback) confirmCallback(); };
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('show'); }
+
+function refreshAll() {
+  updateDashboard();
+  renderPolicies();
+  renderDue();
+  updateReports();
+  updateReminders();
+}
+
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Status bar clock
+function updateClock() {
+  const now = new Date();
+  const h = now.getHours().toString().padStart(2,'0');
+  const m = now.getMinutes().toString().padStart(2,'0');
+  setText('statusTime', h+':'+m);
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ============================================================
+// INIT
+// ============================================================
+async function init() {
+  await openDB();
+
+  // Load settings
+  const savedProfile = await dbGetSetting('profile');
+  if (savedProfile) { settings = savedProfile; applyProfileUI(); }
+
+  // Load avatar
+  const avatar = await dbGetSetting('avatar');
+  if (avatar) {
+    const img = document.getElementById('profileAvatarImg');
+    img.src = avatar; img.style.display='block';
+    document.getElementByI
